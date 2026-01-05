@@ -1,0 +1,98 @@
+##############################
+# OS
+##############################
+.DS_Store
+Thumbs.db
+
+##############################
+# Environment variables
+##############################
+.env
+.env.*
+!.env.example
+
+##############################
+# Logs
+##############################
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+##############################
+# Node / React
+##############################
+node_modules/
+dist/
+build/
+out/
+.next/
+coverage/
+
+##############################
+# .NET / C#
+##############################
+bin/
+obj/
+[Bb]uild/
+[Dd]ebug/
+[Rr]elease/
+
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+##############################
+# Visual Studio / Rider / VS Code
+##############################
+.vs/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+##############################
+# NuGet
+##############################
+*.nupkg
+packages/
+.nuget/
+
+##############################
+# Publish output
+##############################
+publish/
+wwwroot/
+
+##############################
+# Docker
+##############################
+docker-compose.override.yml
+**/Dockerfile.local
+
+##############################
+# Test results
+##############################
+TestResults/
+coverage/
+
+##############################
+# Database / secrets
+##############################
+*.mdf
+*.ldf
+secrets.json
+appsettings.Development.json
+appsettings.*.json
+!appsettings.json
+
+##############################
+# Misc
+##############################
+*.cache
+*.tmp
