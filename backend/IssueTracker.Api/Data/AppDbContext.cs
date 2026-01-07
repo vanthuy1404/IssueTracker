@@ -10,6 +10,9 @@ namespace IssueTracker.Api.Data
         public DbSet<User> users => Set<User>();
         public DbSet<Issue> issues => Set<Issue>();
         public DbSet<IssueLog> issue_logs => Set<IssueLog>();
+        public DbSet<IssueComment> issue_comments => Set<IssueComment>();
+        public DbSet<RefreshToken> refresh_tokens => Set<RefreshToken>();
+        
 
         protected override void OnModelCreating(ModelBuilder b)
         {
@@ -17,6 +20,7 @@ namespace IssueTracker.Api.Data
             b.Entity<Issue>().HasIndex(x => x.status);
             b.Entity<Issue>().HasIndex(x => x.created_by);
             b.Entity<IssueLog>().HasIndex(x => x.issue_id);
+            b.Entity<RefreshToken>().HasIndex(x => x.user_id);
         }
     }
 }

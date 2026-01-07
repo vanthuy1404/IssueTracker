@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { register } from "../services/auth";
+import { useNavigate } from "react-router-dom";
 
 export default function Register() {
   // Các biến state cho form
@@ -12,6 +13,7 @@ export default function Register() {
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,7 +32,7 @@ export default function Register() {
       await register(username, password);
       
       // 3. Đăng ký thành công -> Chuyển hướng sang trang Login
-      window.location.href = "/login"; 
+      navigate("/login");
     } catch (err: any) {
       setError("Registration failed. Please try again.");
     } finally {
@@ -64,15 +66,15 @@ export default function Register() {
             <div className="space-y-2">
               <label 
                 className="block text-left text-[#111418] dark:text-white text-sm font-medium leading-normal" 
-                htmlFor="email"
+                htmlFor="username"
               >
-                Work Email
+                Username
               </label>
               <input
-                id="email"
-                type="email" // Dùng type email để browser tự validate format
+                id="username"
+                type="text" 
                 className="form-input block w-full rounded-lg border border-[#dbe0e6] dark:border-[#3c4a5a] bg-white dark:bg-[#1a2632] text-[#111418] dark:text-white placeholder:text-[#637588] dark:placeholder:text-[#6b7d91] focus:border-primary focus:ring-primary h-12 px-4 text-base transition-colors"
-                placeholder="name@company.com"
+                placeholder="Input your username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 required

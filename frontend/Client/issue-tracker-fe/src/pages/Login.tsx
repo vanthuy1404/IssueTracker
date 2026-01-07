@@ -17,7 +17,7 @@ export default function Login() {
 
     try {
       const data = await login(username, password);
-      localStorage.setItem("token", data.token);
+      localStorage.setItem("access_token", data.access_token);
       navigate("/dashboard");
     } catch (err: any) {
       setError("Invalid username or password");
@@ -136,7 +136,7 @@ export default function Login() {
           <div className="pt-8 text-center">
             <p className="text-[#637588] dark:text-[#93a5b8] text-sm">
               Don't have an account?{" "}
-              <a href="#" className="font-medium text-[#111418] dark:text-white hover:underline">
+              <a href="/register" className="font-medium text-[#111418] dark:text-white hover:underline">
                 Register
               </a>
             </p>

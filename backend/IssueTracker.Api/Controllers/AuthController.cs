@@ -16,31 +16,20 @@ namespace IssueTracker.Api.Controllers
         {
             _authService = authService;
         }
-
         [HttpPost("login")]
         public IActionResult Login(LoginRequestDTO req)
         {
             try
             {
-                var token = _authService.Login(req.username, req.password);
-
-                Response.Cookies.Append(
-                    "access_token",
-                    token,
-                    new CookieOptions
-                    {
-                        HttpOnly = true,
-                        Secure = false, 
-                        SameSite = SameSiteMode.Lax, 
-                        Path = "/",
-                        Expires = DateTimeOffset.UtcNow.AddHours(8)
-                    }
-                );
-                return Ok(new { message = "Login successful" });
+                var accessToken = _authService.Login(req.username, req.password);
+                return Ok(new
+                {
+                    access_token = accessToken
+                });
             }
             catch (UnauthorizedAccessException ex)
             {
-                return Unauthorized(ex.Message);
+                return Unauthorized(new { message = ex.Message });
             }
         }
         [AllowAnonymous]
@@ -60,6 +49,12 @@ namespace IssueTracker.Api.Controllers
             {
                 return BadRequest(ex.Message);
             }
+        }
+        [HttpPost("logout")]
+        public IActionResult Logout()
+        {
+            _authService.Logout();
+            return Ok(new { message = "Logout successful" });
         }
     }
 

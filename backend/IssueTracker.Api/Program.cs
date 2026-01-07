@@ -4,8 +4,10 @@ using IssueTracker.Api.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IIssueService, IssueService>();
+builder.Services.AddScoped<IAccessTokenService, AccessTokenService>();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>

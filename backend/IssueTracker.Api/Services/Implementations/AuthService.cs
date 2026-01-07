@@ -1,22 +1,23 @@
 ﻿using IssueTracker.Api.Data;
 using IssueTracker.Api.Models;
 using IssueTracker.Api.Services.Interfaces;
-using Microsoft.IdentityModel.Tokens;
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Text;
 
 namespace IssueTracker.Api.Services.Implementations
 {
     public class AuthService : IAuthService
     {
         private readonly AppDbContext _db;
-        private readonly IConfiguration _config;
+        private readonly IAccessTokenService _accessTokenService;
+        private readonly IHttpContextAccessor _http;
 
-        public AuthService(AppDbContext db, IConfiguration config)
+        public AuthService(
+            AppDbContext db,
+            IAccessTokenService accessTokenService,
+            IHttpContextAccessor http)
         {
             _db = db;
-            _config = config;
+            _accessTokenService = accessTokenService;
+            _http = http;
         }
 
         public string Login(string username, string password)
@@ -25,47 +26,94 @@ namespace IssueTracker.Api.Services.Implementations
             if (user == null || !BCrypt.Net.BCrypt.Verify(password, user.password_hash))
                 throw new UnauthorizedAccessException("Invalid credentials");
 
-            var claims = new[]
+            var refreshTokenId = Guid.NewGuid();
+
+            _db.refresh_tokens.Add(new RefreshToken
             {
-            new Claim(ClaimTypes.NameIdentifier, user.id.ToString()),
-            new Claim(ClaimTypes.Name, user.username),
-            new Claim(ClaimTypes.Role, user.role)
-        };
+                id = refreshTokenId,
+                user_id = user.id,
+                is_revoked = false,
+                expires_at = DateTime.UtcNow.AddDays(7)
+            });
 
-            var key = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(_config["Jwt:Key"]!)
+            _db.SaveChanges();
+
+            _http.HttpContext!.Response.Cookies.Append(
+                "refresh_token",
+                refreshTokenId.ToString(),
+                new CookieOptions
+                {
+                    HttpOnly = true,
+                    Secure = true,
+                    SameSite = SameSiteMode.Lax,
+                    Path = "/api/auth/refresh"
+                }
             );
 
-            var token = new JwtSecurityToken(
-                claims: claims,
-                expires: DateTime.UtcNow.AddHours(8),
-                signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256)
+            return _accessTokenService.GenerateAccessToken(user);
+        }
+
+        public string RefreshAccessToken()
+        {
+            var token = _http.HttpContext!.Request.Cookies["refresh_token"];
+            if (!Guid.TryParse(token, out var refreshTokenId))
+                throw new UnauthorizedAccessException("Invalid refresh token");
+
+            var rt = _db.refresh_tokens.FirstOrDefault(x =>
+                x.id == refreshTokenId &&
+                !x.is_revoked &&
+                x.expires_at > DateTime.UtcNow
             );
 
-            return new JwtSecurityTokenHandler().WriteToken(token);
+            if (rt == null)
+                throw new UnauthorizedAccessException("Refresh token expired or revoked");
+
+            var user = _db.users.FirstOrDefault(x => x.id == rt.user_id && x.is_active);
+            if (user == null)
+                throw new UnauthorizedAccessException("User inactive");
+
+            return _accessTokenService.GenerateAccessToken(user);
+        }
+
+        public void Logout()
+        {
+            var token = _http.HttpContext!.Request.Cookies["refresh_token"];
+            if (Guid.TryParse(token, out var tokenId))
+            {
+                var rt = _db.refresh_tokens.FirstOrDefault(x => x.id == tokenId);
+                if (rt != null)
+                {
+                    rt.is_revoked = true;
+                    _db.SaveChanges();
+                }
+            }
+
+            _http.HttpContext!.Response.Cookies.Delete("refresh_token", new CookieOptions
+            {
+                Path = "/api/auth/refresh",
+                Secure = true
+            });
+            _http.HttpContext!.Response.Cookies.Delete("access_token", new CookieOptions
+            {
+                Path = "/",
+                Secure = true
+            });
 
         }
+
         public void Register(string username, string password)
         {
-            // 1️⃣ Validate input
             if (string.IsNullOrWhiteSpace(username))
                 throw new ArgumentException("Username is required");
-
             if (string.IsNullOrWhiteSpace(password))
                 throw new ArgumentException("Password is required");
-
             if (password.Length < 6)
                 throw new ArgumentException("Password must be at least 6 characters");
 
-            // 2️⃣ Normalize username
             var normalizedUsername = username.Trim().ToLower();
-
-            // 3️⃣ Check duplicate
-            var exists = _db.users.Any(x => x.username == normalizedUsername);
-            if (exists)
+            if (_db.users.Any(x => x.username == normalizedUsername))
                 throw new InvalidOperationException("Username already exists");
 
-            // 4️⃣ Create user
             var user = new User
             {
                 id = Guid.NewGuid(),

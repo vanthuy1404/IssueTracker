@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 const Header = () => {
   const location = useLocation();
@@ -11,6 +11,8 @@ const Header = () => {
   ];
 
   const isActive = (path: string) => location.pathname === path;
+  const navigate = useNavigate();
+
 
   return (
     <header className="sticky top-0 z-50 bg-white dark:bg-[#1a2632] border-b border-gray-200 dark:border-[#2d3748] px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between shadow-sm">
@@ -64,7 +66,7 @@ const Header = () => {
           </svg>
           <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white dark:border-gray-800"></span>
         </button>
-        <div className="relative">
+        <div className="relative" onClick={()=> navigate("/account/info")}>
           <div 
             className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-purple-500 ring-2 ring-white dark:ring-gray-700 cursor-pointer"
           ></div>

@@ -38,6 +38,9 @@ namespace IssueTracker.Api.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
+                    b.Property<int>("priority")
+                        .HasColumnType("int");
+
                     b.Property<string>("status")
                         .IsRequired()
                         .HasColumnType("varchar(255)");
@@ -46,6 +49,9 @@ namespace IssueTracker.Api.Migrations
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("varchar(255)");
+
+                    b.Property<int>("type")
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("updated_at")
                         .HasColumnType("datetime(6)");
@@ -62,6 +68,37 @@ namespace IssueTracker.Api.Migrations
                     b.HasIndex("userid");
 
                     b.ToTable("issues");
+                });
+
+            modelBuilder.Entity("IssueTracker.Api.Models.IssueComment", b =>
+                {
+                    b.Property<Guid>("id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("content")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime>("created_at")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("issue_id")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime?>("updated_at")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("user_id")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("id");
+
+                    b.HasIndex("issue_id");
+
+                    b.HasIndex("user_id");
+
+                    b.ToTable("issue_comments");
                 });
 
             modelBuilder.Entity("IssueTracker.Api.Models.IssueLog", b =>
@@ -106,20 +143,60 @@ namespace IssueTracker.Api.Migrations
                     b.ToTable("issue_logs");
                 });
 
+            modelBuilder.Entity("IssueTracker.Api.Models.RefreshToken", b =>
+                {
+                    b.Property<Guid>("id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("expires_at")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("is_revoked")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<Guid>("user_id")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("id");
+
+                    b.HasIndex("user_id");
+
+                    b.ToTable("refresh_tokens");
+                });
+
             modelBuilder.Entity("IssueTracker.Api.Models.User", b =>
                 {
                     b.Property<Guid>("id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("char(36)");
 
+                    b.Property<string>("address")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("avatar_url")
+                        .HasColumnType("longtext");
+
                     b.Property<DateTime>("created_at")
                         .HasColumnType("datetime(6)");
+
+                    b.Property<string>("email")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("full_name")
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("gender")
+                        .HasColumnType("longtext");
 
                     b.Property<bool>("is_active")
                         .HasColumnType("tinyint(1)");
 
                     b.Property<string>("password_hash")
                         .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("phone_number")
                         .HasColumnType("longtext");
 
                     b.Property<string>("role")
@@ -150,6 +227,25 @@ namespace IssueTracker.Api.Migrations
                     b.Navigation("user");
                 });
 
+            modelBuilder.Entity("IssueTracker.Api.Models.IssueComment", b =>
+                {
+                    b.HasOne("IssueTracker.Api.Models.Issue", "issue")
+                        .WithMany("comments")
+                        .HasForeignKey("issue_id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("IssueTracker.Api.Models.User", "user")
+                        .WithMany()
+                        .HasForeignKey("user_id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("issue");
+
+                    b.Navigation("user");
+                });
+
             modelBuilder.Entity("IssueTracker.Api.Models.IssueLog", b =>
                 {
                     b.HasOne("IssueTracker.Api.Models.Issue", "issue")
@@ -169,8 +265,21 @@ namespace IssueTracker.Api.Migrations
                     b.Navigation("user");
                 });
 
+            modelBuilder.Entity("IssueTracker.Api.Models.RefreshToken", b =>
+                {
+                    b.HasOne("IssueTracker.Api.Models.User", "user")
+                        .WithMany()
+                        .HasForeignKey("user_id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("user");
+                });
+
             modelBuilder.Entity("IssueTracker.Api.Models.Issue", b =>
                 {
+                    b.Navigation("comments");
+
                     b.Navigation("logs");
                 });
 

@@ -4,6 +4,29 @@ import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import Issues from "./pages/Issues";
 import Header from "./navigations/Header";
+import AccountInfo from "./pages/account/AccountInfo";
+
+// Component kiểm tra authentication
+function PrivateRoute({ children }: { children: React.ReactNode }) {
+  const isAuthenticated = localStorage.getItem("access_token");
+  
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+  
+  return <>{children}</>;
+}
+
+// Component cho public routes (chỉ truy cập khi chưa đăng nhập)
+function PublicRoute({ children }: { children: React.ReactNode }) {
+  const isAuthenticated = localStorage.getItem("access_token");
+  
+  if (isAuthenticated) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  
+  return <>{children}</>;
+}
 
 // Layout component để bọc các trang có header
 function Layout({ children }: { children: React.ReactNode }) {
@@ -19,37 +42,62 @@ function Layout({ children }: { children: React.ReactNode }) {
 function AppContent() {
   return (
     <Routes>
-      {/* Routes không có header */}
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
+      {/* Routes không có header - chỉ truy cập khi chưa đăng nhập */}
+      <Route path="/login" element={
+        <PublicRoute>
+          <Login />
+        </PublicRoute>
+      } />
+      
+      <Route path="/register" element={
+        <PublicRoute>
+          <Register />
+        </PublicRoute>
+      } />
 
-      {/* Routes có header */}
+      {/* Routes có header - chỉ truy cập khi đã đăng nhập */}
       <Route path="/dashboard" element={
-        <Layout>
-          <Dashboard />
-        </Layout>
+        <PrivateRoute>
+          <Layout>
+            <Dashboard />
+          </Layout>
+        </PrivateRoute>
       } />
       
       <Route path="/issues" element={
-        <Layout>
-          <Issues />
-        </Layout>
+        <PrivateRoute>
+          <Layout>
+            <Issues />
+          </Layout>
+        </PrivateRoute>
+      } />
+      
+      <Route path="/account/info" element={
+        <PrivateRoute>
+          <Layout>
+            <AccountInfo />
+          </Layout>
+        </PrivateRoute>
       } />
       
       <Route path="/projects" element={
-        <Layout>
-          <div className="flex-grow flex items-center justify-center">
-            <p className="text-gray-500">Projects page - Coming soon</p>
-          </div>
-        </Layout>
+        <PrivateRoute>
+          <Layout>
+            <div className="flex-grow flex items-center justify-center">
+              <p className="text-gray-500">Projects page - Coming soon</p>
+            </div>
+          </Layout>
+        </PrivateRoute>
       } />
       
       <Route path="/settings" element={
-        <Layout>
-          <div className="flex-grow flex items-center justify-center">
-            <p className="text-gray-500">Settings page - Coming soon</p>
-          </div>
-        </Layout>
+        <PrivateRoute>
+          <Layout>
+            <div className="flex-grow flex items-center justify-center">
+              <p className="text-gray-500">Settings page - Coming soon</p>
+            </div>
+          </Layout>
+        </PrivateRoute>
       } />
 
       {/* Mặc định: redirect về dashboard */}
