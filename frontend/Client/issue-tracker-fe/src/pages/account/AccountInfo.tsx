@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { logout } from "../../services/auth";
-import { useNavigate } from "react-router-dom";
 
 interface UserStats {
   issuesReported: number;
@@ -27,7 +26,7 @@ interface UserInfo {
 }
 
 const AccountInfo = () => {
-  const [userInfo, setUserInfo] = useState<UserInfo>({
+  const [userInfo] = useState<UserInfo>({
     fullName: "Alex Johnson",
     email: "alex.johnson@company.com",
     phone: "+1 (555) 123-4567",
@@ -43,7 +42,7 @@ const AccountInfo = () => {
     isOnline: true,
   });
 
-  const [userStats, setUserStats] = useState<UserStats>({
+  const [userStats] = useState<UserStats>({
     issuesReported: 24,
     issuesChange: "+2%",
     feedbackSubmitted: 15,
@@ -54,7 +53,6 @@ const AccountInfo = () => {
 
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("profile");
-  const navigate = useNavigate();
 
   // Fetch user data from API
   useEffect(() => {
